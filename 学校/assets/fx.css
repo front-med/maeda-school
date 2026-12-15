@@ -1,0 +1,170 @@
+/* ===========================================================
+   前田学校 — 演出レイヤー（試作 / レベル2「中くらい」）
+   - school.css の後に読み込む。既存のルールは書き換えない
+   - JSが付ける html.fx-on が無いときは「静止した背景飾り」だけ
+     （= JSが動かなくても内容は全部見える）
+   - prefers-reduced-motion: reduce では一切動かさない
+   =========================================================== */
+
+/* ---------- 1. トップの奥行き（パララックス用の飾り） ---------- */
+.page { position: relative; isolation: isolate; }
+
+.fx-sky {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: clamp(360px, 62vh, 560px);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* 下に向かって消える。本文エリアには掛からない */
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 85%);
+          mask-image: linear-gradient(#000 30%, transparent 85%);
+}
+.fx-layer {
+  position: absolute; inset: -40px 0 auto 0;
+  height: calc(100% + 80px);
+}
+.fx-on .fx-layer { will-change: transform; }
+
+/* 奥：ノートの罫線（いちばん遅い） */
+.fx-layer--rule {
+  background-image:
+    linear-gradient(to bottom, transparent 31px, color-mix(in srgb, var(--accent) 9%, transparent) 31px 32px, transparent 32px);
+  background-size: 100% 32px;
+  opacity: .55;
+  /* 左右も端に向かって消す。本文の枠線と見間違えないように */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+
+/* 中：大きな明朝の「学」 */
+.fx-layer--glyph span {
+  position: absolute;
+  right: clamp(-40px, 2vw, 40px);
+  top: 4px;
+  font-family: var(--mincho);
+  font-size: clamp(200px, 34vw, 380px);
+  line-height: 1;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: .045;
+  user-select: none;
+}
+
+/* 手前：チョークの小さな印（いちばん速い） */
+.fx-layer--chalk i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .14;
+}
+.fx-layer--chalk i:nth-child(1) { left: 6%;  top: 58%; width: 7px;  height: 7px; }
+.fx-layer--chalk i:nth-child(2) { left: 44%; top: 12%; width: 5px;  height: 5px; opacity: .1; }
+.fx-layer--chalk i:nth-child(3) { left: 71%; top: 64%; width: 9px;  height: 9px; opacity: .08; }
+.fx-layer--chalk i:nth-child(4) { left: 90%; top: 30%; width: 6px;  height: 6px; }
+.fx-layer--chalk b {
+  position: absolute;
+  left: 58%; top: 40%;
+  width: 54px; height: 2px; border-radius: 2px;
+  background: var(--accent); opacity: .12;
+  transform: rotate(-8deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fx-layer--glyph span { opacity: .07; }
+}
+:root[data-theme="dark"] .fx-layer--glyph span { opacity: .07; }
+
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .fx-layer--rule { display: none; }
+}
+
+/* スマホ幅では「学」を控えめに・はみ出しを防ぐ */
+@media (max-width: 600px) {
+  .fx-layer--glyph span { right: -24px; font-size: 220px; }
+  .fx-layer--chalk b { display: none; }
+}
+
+/* ---------- 2. 傾くカード＋光の反射（マウスのときだけ） ---------- */
+/* JSが --rx/--ry（角度）と --gx/--gy（光の位置）を入れる。
+   値が無いあいだは 0deg なので、既存の hover（1px浮く）と同じ見た目 */
+.fx-tilt .lec,
+.fx-tilt .marquee,
+.fx-tilt .tcard {
+  --rx: 0deg; --ry: 0deg;
+}
+.fx-tilt .lec:hover {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-1px);
+  transition: border-color .16s ease, transform .12s ease-out, box-shadow .16s ease;
+}
+.fx-tilt .marquee,
+.fx-tilt .tcard { transition: border-color .16s ease, transform .3s ease, box-shadow .16s ease; }
+.fx-tilt .marquee:hover,
+.fx-tilt .tcard:hover {
+  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: border-color .16s ease, transform .12s ease-out, box-shadow .16s ease;
+}
+.fx-tilt .tcard { position: relative; }
+
+/* 光：カードの上に薄く乗るだけ。クリックは素通り */
+.fx-tilt .lec::after,
+.fx-tilt .marquee::after,
+.fx-tilt .tcard::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.55), rgba(255,255,255,0) 55%);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.fx-tilt .lec:hover::after,
+.fx-tilt .marquee:hover::after,
+.fx-tilt .tcard:hover::after { opacity: .5; }
+/* ダークでは白い光が強く出るので弱める。.fx-tilt は html 自身に付くので :root と連結して書く */
+@media (prefers-color-scheme: dark) {
+  :root.fx-tilt:not([data-theme="light"]) :is(.lec, .marquee, .tcard):hover::after { opacity: .08; }
+}
+:root.fx-tilt[data-theme="dark"] :is(.lec, .marquee, .tcard):hover::after { opacity: .08; }
+
+/* ---------- 3. タッチ端末：押したときの軽い反応だけ ---------- */
+@media (hover: none) {
+  .fx-on .lec,
+  .fx-on .marquee { transition: transform .18s ease, box-shadow .18s ease; -webkit-tap-highlight-color: transparent; }
+  .fx-on .lec:active,
+  .fx-on .marquee:active {
+    transform: scale(.985);
+    box-shadow: var(--shadow-1);
+    transition-duration: .06s;
+  }
+}
+
+/* ---------- 4. スクロールで控えめにフェードイン ---------- */
+/* 画面外にあった要素だけ JS が .fx-reveal を付ける。
+   transform ではなく translate を使うので、傾き（transform）とぶつからない */
+.fx-on .fx-reveal {
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity .5s ease, translate .6s cubic-bezier(.22,.7,.3,1);
+  transition-delay: var(--fx-d, 0ms);
+}
+.fx-on .fx-reveal.fx-in { opacity: 1; translate: 0 0; }
+/* 初回の rise アニメ（fill: both）が opacity を上書きしないように */
+.fx-on .lec.fx-reveal { animation: none; }
+
+/* ---------- 5. 動きを減らす設定：全部止める ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer { transform: none !important; will-change: auto; }
+  .fx-on .fx-reveal { opacity: 1; translate: none; transition: none; }
+  .fx-tilt .lec:hover { transform: translateY(-1px); }
+  .fx-tilt .marquee:hover,
+  .fx-tilt .tcard:hover { transform: none; }
+  .fx-on .lec:active,
+  .fx-on .marquee:active { transform: none; }
+  .fx-tilt :is(.lec, .marquee, .tcard)::after { display: none; }
+}
+
+@media print {
+  .fx-sky { display: none !important; }
+}

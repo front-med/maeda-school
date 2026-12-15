@@ -8,12 +8,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.92em' font-size='90'%3E🏫%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f4b9e">
+<meta name="theme-color" content="#f5f7fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080c1b" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="前田学校">
 <link rel="stylesheet" href="assets/school.css">
+<link rel="stylesheet" href="assets/fx.css">
+<link rel="stylesheet" href="assets/oz.css">
 <script>
 /* テーマのちらつき防止。描画前に保存済みの設定を当てる */
 (function () {
@@ -24,10 +27,17 @@
       document.documentElement.style.colorScheme = t;
     }
   } catch (e) {}
+  /* 白い仮想キャンパス案: 入場演出は「動きを減らす」がオフのときだけ（描画前に付ける） */
+  try {
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      document.documentElement.classList.add('oz-anim');
+    }
+  } catch (e) {}
 })();
 </script>
 </head>
-<body>
+<body class="oz">
+<canvas class="oz-world" id="ozWorld" aria-hidden="true"></canvas>
 <a class="skip" href="#main">本文へ移動</a>
 
 <header class="topbar">
@@ -44,6 +54,14 @@
 </header>
 
 <main class="page" id="main">
+
+  <!-- 白い仮想キャンパス：ヒーロー -->
+  <header class="oz-hero">
+    <p class="oz-hero__status"><span class="oz-pulse" aria-hidden="true"></span>VIRTUAL CAMPUS — OPEN</p>
+    <h1 class="oz-hero__title">前田学校</h1>
+    <span class="oz-hero__hair" aria-hidden="true"></span>
+    <p class="oz-hero__lead">動画の講義を、白い教室の板書に。</p>
+  </header>
 
   <!-- 本日の講義 -->
   <section class="today" id="today"></section>
@@ -97,6 +115,8 @@
 <script src="../データ/teachers.js"></script>
 <script src="../データ/lectures.js"></script>
 <script src="assets/school.js"></script>
+<script src="assets/fx.js" defer></script>
+<script src="assets/oz.js" defer></script>
 <script>
 /* ===========================================================
    正門（トップ）

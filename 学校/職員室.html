@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="前田学校">
 <link rel="stylesheet" href="assets/school.css">
 <link rel="stylesheet" href="assets/fx.css">
+<link rel="stylesheet" href="assets/gallery.css">
 <script>
 (function () {
   try {
@@ -43,13 +44,29 @@
   </nav>
 </header>
 
-<main class="page" id="main">
-  <!-- 演出案: 奥行きの飾り（読み上げ対象外・クリック不可） -->
-  <div class="fx-sky" aria-hidden="true">
-    <div class="fx-layer fx-layer--rule" data-speed="0.45"></div>
-    <div class="fx-layer fx-layer--glyph" data-speed="0.28"><span>学</span></div>
-    <div class="fx-layer fx-layer--chalk" data-speed="0.12"><i></i><i></i><i></i><i></i><b></b></div>
+<!-- 肖像の回廊（奥行きギャラリー）。中身は assets/gallery.js が先生名簿から作る。
+     2026-12-17: 以前ここにあった背景の視差飾り（.fx-sky）は、1画面に演出の型は1つまでの決まりで外した -->
+<section class="gal" id="gallery" aria-label="先生の肖像ギャラリー" aria-roledescription="ギャラリー">
+  <div class="gal__head">
+    <p class="gal__eyebrow">FACULTY GALLERY</p>
+    <h1 class="gal__title">職員室</h1>
+    <p class="gal__lead">先生の肖像が並ぶ回廊。左右に歩いて、気になる先生の前で立ち止まる。</p>
   </div>
+  <div class="gal__view">
+    <div class="gal__beam" aria-hidden="true"></div>
+    <div class="gal__pool" aria-hidden="true"></div>
+    <div class="gal__stage"></div>
+  </div>
+  <div class="gal__nav">
+    <button type="button" class="gal__arrow" data-gal="prev" aria-label="前の先生">←</button>
+    <span class="gal__count" aria-live="polite"></span>
+    <button type="button" class="gal__arrow" data-gal="next" aria-label="次の先生">→</button>
+  </div>
+  <p class="gal__hint">SWIPE / DRAG — TAP TO STEP CLOSER</p>
+  <div class="gal__label" aria-live="polite"></div>
+</section>
+
+<main class="page" id="main">
   <div class="today__date">
     <span class="label mono">職員室</span>
     <span class="d mono" id="staffcount"></span>
@@ -64,6 +81,7 @@
 <script src="../データ/lectures.js"></script>
 <script src="assets/school.js"></script>
 <script src="assets/fx.js" defer></script>
+<script src="assets/gallery.js" defer></script>
 <script>
 /* ===========================================================
    職員室 — 先生名簿
@@ -116,6 +134,7 @@
 
     var art = doc.createElement('article');
     art.className = 'tcard';
+    art.id = 't-' + encodeURIComponent(t.id);   // 肖像の回廊の「名簿で詳しく」の飛び先
     S.applyTint(art, t.color);
     art.appendChild(el('span', 'tcard__spine'));
 
